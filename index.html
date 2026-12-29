@@ -1,1 +1,238 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><link href="http://fonts.googleapis.com/css?family=Roboto:300,400,700|" rel="stylesheet"><link rel="icon" href="/Onlineshop/favicon.ico"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="description" content="Web site created using create-react-app"/><link rel="apple-touch-icon" href="/Onlineshop/logo192.png"/><link rel="manifest" href="/Onlineshop/manifest.json"/><title>OnlineShop</title><script defer="defer" src="/Onlineshop/static/js/main.9ab05067.js"></script><link href="/Onlineshop/static/css/main.3d626b74.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnlineShop — a React storefront, end to end</title>
+<meta name="description" content="OnlineShop is a React storefront project: protected routes, cart and wishlist contexts, product and category browsing, order history and an online payment screen.">
+<meta name="theme-color" content="#101418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Karla:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101418;--slate:#5A6470;--line:#DDE3E9;--paper:#EEF1F4;--white:#fff;
+  --coral:#FF4D3D;--coral-2:#E63A2B;--mint:#0E9F6E;
+  --max:1160px;--r:14px;--ease:cubic-bezier(.2,.7,.3,1);
+  --shadow:0 1px 2px rgba(16,20,24,.05),0 20px 44px -32px rgba(16,20,24,.5);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Karla,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+h1,h2,h3,h4{margin:0;font-family:Archivo,system-ui,sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.03em}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--coral);outline-offset:3px;border-radius:6px}
+.wrap{width:min(var(--max),calc(100% - 44px));margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#loadbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--coral);z-index:200;transition:width .4s var(--ease),opacity .4s}
+#loadbar.done{width:100%;opacity:0}
+.head{position:sticky;top:0;z-index:100;background:rgba(238,241,244,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.head .wrap{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:70px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:700;font-size:19px;letter-spacing:-.03em}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--ink);display:grid;place-items:center}
+.brand .mark svg{width:17px;height:17px}
+.nav{display:flex;gap:24px}
+.nav a{font-size:14px;font-weight:500;color:var(--slate)}
+.nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:transform .18s var(--ease),background .2s,border-color .2s;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.btn-coral{background:var(--coral);color:#fff;box-shadow:0 10px 24px -16px rgba(255,77,61,.9)}
+.btn-coral:hover{background:var(--coral-2);transform:translateY(-1px)}
+.btn-line{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn-line:hover{border-color:#B9C3CD}
+.hero{padding:60px 0 56px;background:linear-gradient(180deg,#F7F9FA 0%,var(--paper) 70%)}
+.hero .wrap{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)}
+.hero h1{font-size:clamp(2.4rem,4.6vw,3.6rem);margin:18px 0 16px}
+.hero h1 span{color:var(--coral)}
+.hero p.lead{font-size:17px;color:var(--slate);max-width:44ch}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--slate)}
+.meta b{color:var(--ink);font-weight:600}
+/* product preview */
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);transition:transform .25s var(--ease)}
+.tile:hover{transform:translateY(-4px)}
+.tile .ph{aspect-ratio:1/1;overflow:hidden;background:#E4E8EC}
+.tile .ph img{width:100%;height:100%;object-fit:cover}
+.tile .bd{padding:11px 13px 13px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tile b{font-family:Archivo,sans-serif;font-size:13px;font-weight:600;letter-spacing:-.01em}
+.tile span{font-family:Archivo,sans-serif;font-size:13px;color:var(--coral);font-weight:700}
+.tile small{display:block;font-size:11px;color:var(--slate);font-weight:500;margin-top:1px}
+.sec{padding:64px 0}
+.sechead{max-width:640px;margin-bottom:34px}
+.sechead h2{font-size:clamp(1.7rem,3vw,2.3rem);margin:14px 0 10px}
+.sechead p{color:var(--slate);font-size:15.5px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;transition:transform .2s var(--ease),box-shadow .2s}
+.feat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.feat .ico{width:36px;height:36px;border-radius:10px;background:#FFEDEA;color:var(--coral);display:grid;place-items:center;margin-bottom:14px}
+.feat .ico svg{width:18px;height:18px}
+.feat h3{font-size:15.5px;margin-bottom:6px}
+.feat p{font-size:13.5px;color:var(--slate)}
+.routes{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.routes .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:44px;align-items:center;padding:64px 0}
+.routes h2{font-size:clamp(1.6rem,2.8vw,2.2rem);margin-bottom:12px}
+.routes p{color:var(--slate);font-size:15px;max-width:40ch}
+.rtable{width:100%;border-collapse:collapse;font-size:13.5px}
+.rtable th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);font-weight:700;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.rtable td{padding:11px 0;border-bottom:1px solid #EDF1F4}
+.rtable td code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#F2F5F7;border:1px solid var(--line);border-radius:5px;padding:2px 7px;color:#33404C}
+.rtable tr:hover td{background:#FBFCFD}
+.stack{background:#101418;color:#C6CED6}
+.stack .wrap{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;padding:24px 0}
+.stack span.lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#8D99A4}
+.stack ul{display:flex;gap:8px;flex-wrap:wrap}
+.stack li{border:1px solid #2A323A;border-radius:7px;padding:6px 11px;font-size:12.5px;color:#E6EBEF}
+.cta-band{background:#fff;border:1px solid var(--line);border-radius:18px;padding:40px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.cta-band h2{font-size:clamp(1.5rem,2.6vw,2rem);margin-bottom:8px}
+.cta-band p{color:var(--slate);font-size:14.5px;max-width:52ch}
+footer{border-top:1px solid var(--line);padding:34px 0;margin-top:56px}
+footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--slate)}
+footer a{color:var(--ink);font-weight:600}
+#toTop{position:fixed;right:20px;bottom:20px;width:42px;height:42px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s var(--ease);z-index:90}
+#toTop.show{opacity:1;visibility:visible;transform:none}
+#toTop svg{width:17px;height:17px}
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr;gap:36px}
+  .feats{grid-template-columns:repeat(2,1fr)}
+  .routes .wrap{grid-template-columns:1fr;gap:28px;padding:48px 0}
+  .nav{display:none}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 28px)}
+  .hero h1{font-size:2.1rem}
+  .feats{grid-template-columns:1fr}
+  .cta-band{padding:26px;border-radius:14px}
+  .head .btn-line{display:none}
+  .stack ul{gap:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="loadbar"></div>
+<header class="head">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13z"/><path d="M8.5 7V5.5a3.5 3.5 0 017 0V7"/></svg></span>OnlineShop</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#routes">Screens</a>
+      <a href="#stack">Stack</a>
+    </nav>
+    <div style="display:flex;gap:10px">
+      <a class="btn btn-line" href="#features">What's inside</a>
+      <a class="btn btn-coral" href="app.html">Open the store</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">React · Router · Context</span>
+        <h1>A storefront built <span>end to end</span>.</h1>
+        <p class="lead">OnlineShop is a full React e-commerce build: sign-up and sign-in, a product catalogue with categories and detail pages, cart and wishlist state, order history and an online payment screen.</p>
+        <div class="cta">
+          <a class="btn btn-coral" href="app.html">Open the store <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-line" href="#routes">See the screens</a>
+        </div>
+        <div class="meta">
+          <span><b>14</b> routes</span>
+          <span><b>3</b> contexts (cart, wishlist, user)</span>
+          <span><b>Formik</b> + Yup validation</span>
+        </div>
+      </div>
+      <div class="shop" aria-hidden="true">
+        <div class="tile"><div class="ph"><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=520&q=70&auto=format&fit=crop" alt=""></div><div class="bd"><div><b>Studio headphones</b><small>Audio</small></div><span>$149</span></div></div>
+        <div class="tile"><div class="ph"><img src="https://images.unsplash.com/photo-1634403665481-74948d815f03?w=520&q=70&auto=format&fit=crop" alt=""></div><div class="bd"><div><b>Smartphone</b><small>Mobiles</small></div><span>$699</span></div></div>
+        <div class="tile"><div class="ph"><img src="https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=520&q=70&auto=format&fit=crop" alt=""></div><div class="bd"><div><b>Laptop</b><small>Computing</small></div><span>$1,199</span></div></div>
+        <div class="tile"><div class="ph"><img src="https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=520&q=70&auto=format&fit=crop" alt=""></div><div class="bd"><div><b>Console</b><small>Gaming</small></div><span>$499</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="features">
+    <div class="wrap">
+      <div class="sechead">
+        <span class="eyebrow">What's inside</span>
+        <h2>The parts a shop actually needs</h2>
+        <p>Built while learning React in depth — routing, context, forms and API calls, all wired together.</p>
+      </div>
+      <div class="feats">
+        <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h3>Auth with guards</h3><p>Sign-up, sign-in, email verification and password reset, with route guards in both directions.</p></div>
+        <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7V5.5a3 3 0 016 0V7"/></svg></div><h3>Cart and wishlist</h3><p>Two context stores with add, remove, quantity and totals that survive navigation.</p></div>
+        <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>Catalogue browsing</h3><p>Categories, product listing and a detail page per product, all fetched and cached with react-query.</p></div>
+        <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 3h2"/></svg></div><h3>Checkout flow</h3><p>Cart to order confirmation, with an online payment screen and an order history list.</p></div>
+        <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/></svg></div><h3>States that hold up</h3><p>Loaders, toasts, empty states and a 404 route, so no screen is ever a blank page.</p></div>
+        <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg></div><h3>Validated forms</h3><p>Formik and Yup on every form — register, login, reset and address entry.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="routes" id="routes">
+    <div class="wrap">
+      <div>
+        <h2>Every screen, and what it does</h2>
+        <p>The app is hash-routed, so the whole store can be served from one static file. These are the routes as they are wired in <code>App.js</code>.</p>
+      </div>
+      <table class="rtable">
+        <thead><tr><th>Route</th><th>Screen</th></tr></thead>
+        <tbody>
+          <tr><td><code>#/login</code></td><td>Sign in</td></tr>
+          <tr><td><code>#/register</code></td><td>Create an account</td></tr>
+          <tr><td><code>#/home</code></td><td>Storefront home</td></tr>
+          <tr><td><code>#/products</code></td><td>Product listing</td></tr>
+          <tr><td><code>#/productdetails/:id</code></td><td>Single product</td></tr>
+          <tr><td><code>#/categories</code></td><td>Browse by category</td></tr>
+          <tr><td><code>#/cart</code> · <code>#/wishlist</code></td><td>Cart and saved items</td></tr>
+          <tr><td><code>#/allorders</code> · <code>#/paymentonline</code></td><td>Orders and payment</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="stack" id="stack">
+    <div class="wrap">
+      <span class="lbl">Built with</span>
+      <ul><li>React</li><li>React Router</li><li>Context API</li><li>react-query</li><li>Axios</li><li>Formik + Yup</li><li>Bootstrap 5</li><li>react-slick</li><li>react-hot-toast</li></ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Walk through the store</h2>
+          <p>The build signs in against a public course API, so the catalogue and screens are live. You'll need an account on that API to get past the sign-in screen — the product page is the tour.</p>
+        </div>
+        <a class="btn btn-coral" href="app.html">Open the store <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 OnlineShop — a React e-commerce project.</span>
+    <span>Designed and built by <a href="https://ahmedwal7d.github.io/portfolio/" target="_blank" rel="noopener">Ahmed Walid</a></span>
+  </div>
+</footer>
+<button id="toTop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+<script>
+const toTop=document.getElementById('toTop');
+addEventListener('scroll',()=>toTop.classList.toggle('show',scrollY>560),{passive:true});
+toTop.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+const lb=document.getElementById('loadbar');lb.style.width='25%';
+addEventListener('load',()=>{lb.style.width='100%';lb.classList.add('done');});
+setTimeout(()=>{lb.style.width='70%';},300);
+</script>
+</body>
+</html>
